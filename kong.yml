@@ -1,0 +1,25 @@
+ _format_version: "3.0"
+ _transform: true
+
+ services:
+ - host: web1
+   name: web1
+   port: 80
+   protocol: http
+   routes:
+   - name: example_route
+     paths:
+     - /test
+ - host: whoami
+   name: whoami
+   port: 80
+   protocol: http
+   routes:
+   - name: whoami
+     paths:
+     - /whoami
+     strip_path: false #mantiene il path /streamer/v1, in modo da farlo arrivare al container
+  
+
+#test con http://localhost:8000/test  o http://localhost:8000/whoami
+

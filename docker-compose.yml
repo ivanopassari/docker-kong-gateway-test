@@ -1,0 +1,62 @@
+version: "3.7"
+
+networks:
+  kong:
+    driver: bridge
+    name: kong-network
+
+services:
+  #######################################
+  # Kong: The API Gateway
+  #######################################
+  kong:
+    container_name: kong
+    image: kong/kong-gateway:3.6.1.1
+    restart: always
+    networks:
+      - kong
+    environment:
+      KONG_DATABASE: "off"
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_ADMIN_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_ERROR_LOG: /dev/stderr
+      KONG_LOG_LEVEL: info
+      KONG_DECLARATIVE_CONFIG: /kong/kong.yml
+      KONG_ADMIN_LISTEN: 0.0.0.0:8001, 0.0.0.0:8444 ssl
+      KONG_PROXY_LISTEN: 0.0.0.0:8000, 0.0.0.0:8443 ssl, 0.0.0.0:9080 http2, 0.0.0.0:9081 http2 ssl
+      KONG_SSL: "on"
+      KONG_SSL_CERT: /etc/kong/ssl/kong.crt
+      KONG_SSL_CERT_KEY: /etc/kong/ssl/kong.key
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+    volumes:
+      - ./kong.yml:/kong/kong.yml
+      - ./server.crt:/etc/kong/ssl/kong.crt
+      - ./server.key:/etc/kong/ssl/kong.key
+    ports:
+      - "8001:8001"
+      - "8444:8444"
+      - "8000:8000"
+      - "8443:8443"
+      - "9080:9080"
+      - "9081:9081"
+
+  web1:
+    image: nginxdemos/hello:latest
+    container_name: web1
+    networks:
+      - kong
+    ports:
+      - "9091:80"
+
+  whoami:
+    image: traefik/whoami
+    container_name: whoami
+    networks:
+      - kong
+    ports:
+      - "80:80"
