@@ -3,9 +3,8 @@
 This project demonstrates how to run **Kong API Gateway** using Docker Compose and configure simple routes that forward requests to backend services exposed on:
 
 - `http://localhost:8000/test`
-- `https://localhost:8444/test`
 - `http://localhost:8000/whoami`
-- `https://localhost:8444/whoami`
+
 
 ---
 
